@@ -163,8 +163,8 @@ final class ScenarioCommand implements Runnable {
                     + res.status()
                     + "): "
                     + res.body());
-            return FinSimCli.EXIT_FAILED;
-          }
+              return FinSimCli.EXIT_FAILED;
+            }
           String createdFaultId = extractFaultId(res.body(), rule.id());
           createdFaultIds.add(createdFaultId);
           faultIdAliases.put(rule.id(), createdFaultId);
@@ -204,8 +204,8 @@ final class ScenarioCommand implements Runnable {
             if (!res.ok()) {
               err.println(
                   "Step " + step.step() + " failed HTTP " + res.status() + ": " + res.body());
-              return FinSimCli.EXIT_FAILED;
-            }
+                return FinSimCli.EXIT_FAILED;
+              }
             @SuppressWarnings("unchecked")
             Map<String, Object> parsed = (Map<String, Object>) ContractJson.parse(res.body());
             StepOutcome outcome = toStepOutcome(step, step.idempotencyKey(), parsed);
@@ -241,8 +241,8 @@ final class ScenarioCommand implements Runnable {
             if (!res.ok()) {
               err.println(
                   "Step " + step.step() + " resolve HTTP " + res.status() + ": " + res.body());
-              return FinSimCli.EXIT_FAILED;
-            }
+                return FinSimCli.EXIT_FAILED;
+              }
             @SuppressWarnings("unchecked")
             Map<String, Object> parsed = (Map<String, Object>) ContractJson.parse(res.body());
             StepOutcome outcome = toStepOutcome(step, null, parsed);
@@ -257,7 +257,7 @@ final class ScenarioCommand implements Runnable {
           err.println(
               "Warning: skipping "
                   + scenario.assertions().balances().size()
-                  + " balance assertion(s) in --live mode (live balance verification is not supported).");
+                    + " balance assertion(s) in --live mode (live balance verification is not supported).");
         }
 
         List<TraceEvent> collectedTrace =
@@ -293,20 +293,20 @@ final class ScenarioCommand implements Runnable {
                 List.of(),
                 failures);
         printSingleRun(liveResult, out, skippedBalanceAssertions);
-        if (!failures.isEmpty()) {
-        return FinSimCli.EXIT_FAILED;
-      }
-      return skippedBalanceAssertions > 0 ? FinSimCli.EXIT_INCOMPLETE : 0;
+          if (!failures.isEmpty()) {
+          return FinSimCli.EXIT_FAILED;
+        }
+        return skippedBalanceAssertions > 0 ? FinSimCli.EXIT_INCOMPLETE : 0;
       } catch (FinSimClient.InvalidPathSegmentException e) {
         err.println(e.getMessage());
         return CommandLine.ExitCode.USAGE;
       } catch (IOException e) {
         err.println("Cannot reach FinSim at " + client.baseUrl() + ": " + e.getMessage());
-        return FinSimCli.EXIT_FAILED;
-      } catch (InterruptedException e) {
+          return FinSimCli.EXIT_FAILED;
+        } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
-        return FinSimCli.EXIT_FAILED;
-      } finally {
+          return FinSimCli.EXIT_FAILED;
+        } finally {
         for (String faultId : createdFaultIds) {
           try {
             client.delete("/api/v1/faults/" + FinSimClient.encodePathSegment(faultId));
@@ -317,55 +317,55 @@ final class ScenarioCommand implements Runnable {
       }
     }
 
-    private void printSingleRun(ScenarioRunResult result, PrintWriter out) {
-    printSingleRun(result, out, 0);
-  }
+      private void printSingleRun(ScenarioRunResult result, PrintWriter out) {
+      printSingleRun(result, out, 0);
+    }
 
-  private void printSingleRun(
-      ScenarioRunResult result, PrintWriter out, int skippedBalanceAssertions) {
+    private void printSingleRun(
+        ScenarioRunResult result, PrintWriter out, int skippedBalanceAssertions) {
       if (jsonMode) {
-        out.println(ContractJson.write(runToMap(result, null, skippedBalanceAssertions)));
+          out.println(ContractJson.write(runToMap(result, null, skippedBalanceAssertions)));
         return;
       }
-      out.println("Scenario: " + result.scenarioName() + " (seed=" + result.seed() + ")");
+        out.println("Scenario: " + result.scenarioName() + " (seed=" + result.seed() + ")");
       printStepsAndTrace(result, out);
       if (!result.finalBalances().isEmpty()) {
-        out.println("Final balances:");
+          out.println("Final balances:");
         result
             .finalBalances()
             .forEach((acc, bal) -> out.println("  " + acc + " = " + bal.toPlainString()));
       }
       printFailures(result.assertionFailures(), out);
-      if (skippedBalanceAssertions > 0 && result.assertionFailures().isEmpty()) {
-      out.println(
-          "Scenario INCOMPLETE: skipped "
-              + skippedBalanceAssertions
-              + " balance assertion(s) in --live mode.");
-    } else {
-      out.println(result.passed() ? "Scenario PASSED." : "Scenario FAILED.");
-    }
+        if (skippedBalanceAssertions > 0 && result.assertionFailures().isEmpty()) {
+        out.println(
+            "Scenario INCOMPLETE: skipped "
+                + skippedBalanceAssertions
+                + " balance assertion(s) in --live mode.");
+      } else {
+        out.println(result.passed() ? "Scenario PASSED." : "Scenario FAILED.");
+      }
     }
 
     private void printReplayReport(ReplayReport report, PrintWriter out) {
       ScenarioRunResult run1 = report.initialRun();
       if (jsonMode) {
-        out.println(ContractJson.write(runToMap(run1, report)));
+          out.println(ContractJson.write(runToMap(run1, report)));
         return;
       }
-      out.println("Scenario: " + run1.scenarioName() + " (seed=" + run1.seed() + ")");
+        out.println("Scenario: " + run1.scenarioName() + " (seed=" + run1.seed() + ")");
       printStepsAndTrace(run1, out);
-      out.println("Final balances:");
+        out.println("Final balances:");
       run1.finalBalances()
           .forEach((acc, bal) -> out.println("  " + acc + " = " + bal.toPlainString()));
       printFailures(run1.assertionFailures(), out);
-      out.println(report.verification().summary());
+        out.println(report.verification().summary());
       if (!report.replayRun().assertionFailures().isEmpty()) {
-        out.println("Replay run assertion failures:");
+          out.println("Replay run assertion failures:");
         for (String fail : report.replayRun().assertionFailures()) {
-          out.println("  - " + fail);
+            out.println("  - " + fail);
         }
       }
-      out.println(
+        out.println(
           report.passed()
               ? "Scenario & Replay Verification PASSED."
               : "Scenario Verification FAILED.");
@@ -373,7 +373,7 @@ final class ScenarioCommand implements Runnable {
 
     private static void printStepsAndTrace(ScenarioRunResult result, PrintWriter out) {
       for (StepOutcome step : result.steps()) {
-        out.println(
+          out.println(
             "  [Step "
                 + step.step()
                 + "] "
@@ -391,18 +391,18 @@ final class ScenarioCommand implements Runnable {
               .filter(e -> "FAULT_INJECTED".equals(e.kind()) || "STATE_CHANGE".equals(e.kind()))
               .toList();
       if (!highlights.isEmpty()) {
-        out.println("Key trace events:");
+          out.println("Key trace events:");
         for (TraceEvent evt : highlights) {
           if ("FAULT_INJECTED".equals(evt.kind())) {
-            out.println(
+              out.println(
                 "  - FAULT_INJECTED stage="
                     + evt.stage()
                     + " target="
                     + evt.target()
                     + " faultId="
                     + evt.faultId());
-          } else {
-            out.println(
+            } else {
+              out.println(
                 "  - STATE_CHANGE stage="
                     + evt.stage()
                     + " "
@@ -415,31 +415,31 @@ final class ScenarioCommand implements Runnable {
     }
 
     private static void printFailures(List<String> failures, PrintWriter out) {
-      if (!failures.isEmpty()) {
-        out.println("Assertion failures:");
+        if (!failures.isEmpty()) {
+          out.println("Assertion failures:");
         for (String f : failures) {
-          out.println("  - " + f);
+            out.println("  - " + f);
         }
       }
     }
 
-    private static Map<String, Object> runToMap(ScenarioRunResult result, ReplayReport replay) {
-    return runToMap(result, replay, 0);
-  }
+      private static Map<String, Object> runToMap(ScenarioRunResult result, ReplayReport replay) {
+      return runToMap(result, replay, 0);
+    }
 
-  private static Map<String, Object> runToMap(
-      ScenarioRunResult result, ReplayReport replay, int skippedBalanceAssertions) {
+    private static Map<String, Object> runToMap(
+        ScenarioRunResult result, ReplayReport replay, int skippedBalanceAssertions) {
       Map<String, Object> root = new LinkedHashMap<>();
-      root.put("scenario", result.scenarioName());
-      root.put("seed", result.seed());
-      root.put("passed", replay != null ? replay.passed() : result.passed());
-    root.put(
-        "status",
-        !result.assertionFailures().isEmpty()
-            ? "FAILED"
-            : skippedBalanceAssertions > 0 ? "INCOMPLETE" : "PASSED");
-    root.put("incomplete", skippedBalanceAssertions > 0);
-    root.put("skippedBalanceAssertions", skippedBalanceAssertions);
+        root.put("scenario", result.scenarioName());
+        root.put("seed", result.seed());
+        root.put("passed", replay != null ? replay.passed() : result.passed());
+      root.put(
+          "status",
+          !result.assertionFailures().isEmpty()
+              ? "FAILED"
+              : skippedBalanceAssertions > 0 ? "INCOMPLETE" : "PASSED");
+      root.put("incomplete", skippedBalanceAssertions > 0);
+      root.put("skippedBalanceAssertions", skippedBalanceAssertions);
       List<Map<String, Object>> stepList = new ArrayList<>();
       for (StepOutcome s : result.steps()) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -453,18 +453,18 @@ final class ScenarioCommand implements Runnable {
         }
         stepList.add(m);
       }
-      root.put("steps", stepList);
+        root.put("steps", stepList);
       Map<String, String> bals = new LinkedHashMap<>();
       result.finalBalances().forEach((k, v) -> bals.put(k, v.toPlainString()));
-      root.put("balances", bals);
-      root.put("assertionFailures", result.assertionFailures());
+        root.put("balances", bals);
+        root.put("assertionFailures", result.assertionFailures());
       if (replay != null) {
-        root.put("replayVerified", true);
-        root.put("replayEquivalent", replay.verification().equivalent());
-        root.put("diffs", replay.verification().diffs());
-        root.put("normalizedEvents", replay.verification().normalizedRun1().size());
-      } else {
-        root.put("replayVerified", false);
+          root.put("replayVerified", true);
+          root.put("replayEquivalent", replay.verification().equivalent());
+          root.put("diffs", replay.verification().diffs());
+          root.put("normalizedEvents", replay.verification().normalizedRun1().size());
+        } else {
+          root.put("replayVerified", false);
       }
       return root;
     }
