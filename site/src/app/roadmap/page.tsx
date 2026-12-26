@@ -178,7 +178,7 @@ export default function RoadmapPage() {
                   <tr key={name} className="border-t border-[var(--border)]">
                     <th scope="row" className="py-3 pr-4 font-medium">{name}</th>
                     {[demo, api, cli, ui].map((value, i) => <td key={i} className="py-3 pr-4">{value}</td>)}
-                    <td><a className="underline text-[var(--accent)]" aria-label={`${name} details`}
+                    <td><a className="underline text-[var(--accent)]" aria-label={`${typeof target === "number" ? `#${target}` : "Guide"}: ${name} details`}
                       href={typeof target === "number" ? `${REPO_ISSUES}/${target}` : target}>
                       {typeof target === "number" ? `#${target}` : "Guide"}
                     </a></td>
