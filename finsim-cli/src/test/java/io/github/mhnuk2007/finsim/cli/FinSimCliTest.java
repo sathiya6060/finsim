@@ -1251,6 +1251,7 @@ class FinSimCliTest {
     String baseUrl = "http://localhost:" + server.getAddress().getPort();
 
     Result result = run("scenario", "run", scenario.toString(), "--live", "--finsim", baseUrl);
+    // Balance assertions are skipped in live mode, so the run is incomplete (see below).
 
     assertThat(result.exit()).isZero();
     assertThat(result.out()).contains("Scenario PASSED.");
@@ -1423,9 +1424,9 @@ class FinSimCliTest {
 
     Result result = run("scenario", "run", scenario.toString(), "--live", "--finsim", baseUrl);
 
-    assertThat(result.exit()).isZero();
-    assertThat(result.out()).contains("Scenario PASSED.");
     assertThat(result.err()).contains("skipping 1 balance assertion(s) in --live mode");
+    assertThat(result.exit()).isEqualTo(FinSimCli.EXIT_INCOMPLETE);
+    assertThat(result.out()).contains("Scenario INCOMPLETE").doesNotContain("Scenario PASSED");
     assertThat(calls)
         .contains("POST /api/v1/transfers/tx-first/resolve")
         .doesNotContain("POST /api/v1/transfers/tx-second/resolve");
@@ -1441,6 +1442,48 @@ class FinSimCliTest {
     assertThat(evt.httpMethod()).isEqualTo("POST");
     assertThat(evt.requestPath()).isEqualTo("/finsim/v1/payments");
     assertThat(evt.durationMs()).isEqualTo(12L);
+  }
+
+  @Test
+  void liveScenarioWithSkippedBalancesReportsIncompleteJson(@org.junit.jupiter.api.io.TempDir Path tmpDir)
+      throws Exception {
+    Path scenario = tmpDir.resolve("live-incomplete.yaml");
+    Files.writeString(
+        scenario,
+        """
+        version: "finsim/scenario/v1"
+        name: "live-incomplete"
+        network: "sandbox"
+        seed: 13
+        participants:
+          - id: "bank-a"
+            accounts: [{ reference: "ACC-1", initialBalance: "100.00", currency: "USD" }]
+          - id: "bank-b"
+            accounts: [{ reference: "ACC-2", initialBalance: "0.00", currency: "USD" }]
+        steps:
+          - step: 1
+            action: "TRANSFER"
+            from: "bank-a:ACC-1"
+            to: "bank-b:ACC-2"
+            amount: "10.00"
+            currency: "USD"
+            expectedState: "COMPLETED"
+        assertions:
+          balances:
+            - account: "bank-a:ACC-1"
+              expectedBalance: "90.00"
+            - account: "bank-b:ACC-2"
+              expectedBalance: "10.00"
+        """);
+    String url = stubFinSim(201, "{\"transactionId\":\"tx-incomplete\",\"state\":\"COMPLETED\"}");
+    Result result =
+        run("scenario", "run", scenario.toString(), "--live", "--json", "--finsim", url);
+    assertThat(result.exit()).isEqualTo(FinSimCli.EXIT_INCOMPLETE);
+    assertThat(result.out())
+        .contains("\"passed\":false")
+        .contains("\"status\":\"INCOMPLETE\"")
+        .contains("\"incomplete\":true")
+        .contains("\"skippedBalanceAssertions\":2");
   }
 
   @Test
