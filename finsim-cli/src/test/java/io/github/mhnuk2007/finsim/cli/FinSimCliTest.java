@@ -1251,7 +1251,7 @@ class FinSimCliTest {
     String baseUrl = "http://localhost:" + server.getAddress().getPort();
 
     Result result = run("scenario", "run", scenario.toString(), "--live", "--finsim", baseUrl);
-    // Balance assertions are skipped in live mode, so the run is incomplete (see below).
+    
 
     assertThat(result.exit()).isZero();
     assertThat(result.out()).contains("Scenario PASSED.");
