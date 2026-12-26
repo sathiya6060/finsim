@@ -41,6 +41,13 @@ jobs:
           done
           exit $missing
 
+  edge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Cockpit redirect preserves query parameters
+        run: python3 scripts/check-edge-cockpit-redirect.py
+
   lint-contract:
     runs-on: ubuntu-latest
     steps:
