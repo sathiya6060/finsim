@@ -1251,7 +1251,6 @@ class FinSimCliTest {
     String baseUrl = "http://localhost:" + server.getAddress().getPort();
 
     Result result = run("scenario", "run", scenario.toString(), "--live", "--finsim", baseUrl);
-    
 
     assertThat(result.exit()).isZero();
     assertThat(result.out()).contains("Scenario PASSED.");
@@ -1445,8 +1444,8 @@ class FinSimCliTest {
   }
 
   @Test
-  void liveScenarioWithSkippedBalancesReportsIncompleteJson(@org.junit.jupiter.api.io.TempDir Path tmpDir)
-      throws Exception {
+  void liveScenarioWithSkippedBalancesReportsIncompleteJson(
+      @org.junit.jupiter.api.io.TempDir Path tmpDir) throws Exception {
     Path scenario = tmpDir.resolve("live-incomplete.yaml");
     Files.writeString(
         scenario,
