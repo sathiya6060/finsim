@@ -1,0 +1,27 @@
+name: spotless-fix
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        required: true
+        default: fix/349-live-incomplete
+permissions:
+  contents: write
+jobs:
+  spotless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./gradlew :finsim-cli:spotlessApply
+      - run: |
+          git config user.name sathiya6060
+          git config user.email 50236082+sathiya6060@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || git commit -m 'style(cli): Apply spotless formatting (#349)' -m 'Signed-off-by: sathiya6060 <50236082+sathiya6060@users.noreply.github.com>'
+          git push origin HEAD:${{ inputs.branch }}
