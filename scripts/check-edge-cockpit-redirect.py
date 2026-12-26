@@ -33,7 +33,7 @@ def main():
         [
             "docker", "run", "-d", "--name", CONTAINER,
             "-p", "127.0.0.1:18082:80",
-            "-e", "FINSIM_DOMAIN=localhost",
+            "-e", "DOMAIN_NAME=:80",
             "-v", f"{ROOT / 'deploy/caddy/Caddyfile'}:/etc/caddy/Caddyfile:ro",
             "caddy:2-alpine",
         ],
