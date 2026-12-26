@@ -35,6 +35,7 @@ public class FinSimCli implements Runnable {
 
   static final int EXIT_FAILED = 1;
   static final int EXIT_NOT_IMPLEMENTED = 2;
+  static final int EXIT_INCOMPLETE = 3;
 
   public static void main(String[] args) {
     System.exit(new CommandLine(new FinSimCli()).execute(args));
